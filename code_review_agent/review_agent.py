@@ -27,6 +27,7 @@ class ReviewResult(pydantic.BaseModel):
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 OUTPUT_FILE = "code_review.md"
 SKILLS_PATHS = [
+    os.path.join(SCRIPT_DIR, "skills", "security-and-hardening"),
     os.path.join(SCRIPT_DIR, "skills", "code-review-and-quality"),
 ]
 
@@ -61,12 +62,12 @@ async def enforce_safe_tools(data: types.ToolCall) -> types.HookResult:
 
 async def review_code(target_dir: str) -> dict:
     prompt = f"""Run `git diff main...HEAD -- ':!.github' ':!code_review_agent'` in {target_dir} to get the changes on this branch.
-Review ONLY the changed code for code quality issues.
+Review ONLY the changed code for security vulnerabilities and code quality issues.
 """
 
     config_kwargs = dict(
         system_instructions=(
-            "You are a code review agent focused on quality. "
+            "You are a code review agent focused on security and quality. "
             "You review code diffs for vulnerabilities and quality issues using the loaded skills. "
             "You evaluate across security (OWASP patterns, input validation, secrets) "
             "and quality (correctness, readability, error handling, performance). "
